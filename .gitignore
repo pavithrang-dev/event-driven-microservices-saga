@@ -1,0 +1,18 @@
+# Build output
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS / Office temp files
+~$*
+.DS_Store
+Thumbs.db
+
+# Spring Initializr help files
+HELP.md
+
+# Local tooling artifacts
+.github/modernize/
