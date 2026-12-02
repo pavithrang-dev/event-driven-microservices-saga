@@ -4,6 +4,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.3-brightgreen)
 ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-3.9-black)
 ![Docker](https://img.shields.io/badge/Docker-Compose-blue)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
 
 A hands-on e-commerce order flow built from **independent Spring Boot microservices** that talk to each other only through **Apache Kafka events**.
 It implements the **choreography-based Saga pattern** to keep data consistent across services without a distributed transaction, including **compensating transactions** that roll back work when something fails.
@@ -28,6 +29,7 @@ If you have never heard of the Saga pattern, start with [What is a Saga?](#what-
 - [API reference](#api-reference)
 - [Troubleshooting](#troubleshooting)
 - [Possible improvements](#possible-improvements)
+- [License](#license)
 
 ---
 
@@ -510,6 +512,12 @@ This project focuses on the saga pattern itself. A production system would also 
 - **Integration tests** with Testcontainers or embedded Kafka covering all three scenarios.
 - **Observability**: distributed tracing (Micrometer + Zipkin) to follow one order across all services.
 - **Orchestration-based variant** for comparison.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 

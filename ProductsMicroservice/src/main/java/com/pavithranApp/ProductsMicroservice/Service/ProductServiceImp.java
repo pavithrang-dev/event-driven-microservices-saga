@@ -14,41 +14,40 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-//So this service annotation, it will mark this class as a special spring component, indicating that
-//this class contains business logic.
-//It will also allow Spring Framework to discover this class at the time when our application starts up.
-//Create a new instance of this class and add it to Spring Application Context.
-//And once the object of this class is in spring application context, we can use spring Dependency injection
-//and inject it into other classes.
 @Service
-public class ProductServiceImp implements ProductService{
-//Now the business logic that we will write in the create product method will persist product details
-//
-//into a database and then will publish product created event into Kafka topic.
-//
-//And if all is good, this method will return product id as return value.
-    KafkaTemplate<String,Object> kafkaTemplate;
-    ProductRepository productRepository;
-    private final Logger LOGGER =LoggerFactory.getLogger(this.getClass());
-    public ProductServiceImp(KafkaTemplate<String,Object> kafkaTemplate, ProductRepository productRepository){
+public class ProductServiceImp implements ProductService {
+
+    private final Logger LOGGER = LoggerFactory.getLogger(getClass());
+
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final ProductRepository productRepository;
+
+    public ProductServiceImp(KafkaTemplate<String, Object> kafkaTemplate, ProductRepository productRepository) {
         this.kafkaTemplate = kafkaTemplate;
         this.productRepository = productRepository;
     }
+
+    // Saves the product, then publishes ProductCreatedEvent asynchronously (the HTTP call doesn't wait for Kafka).
     @Override
     public String createProduct(CreateProductRestModel productRestModel) {
         String productId = UUID.randomUUID().toString();
-        productRepository.save(new Product(productId, productRestModel.getTitle(), productRestModel.getPrice(), productRestModel.getQuantity()));
-        ProductCreatedEvent productCreatedEvent = new ProductCreatedEvent(productId,productRestModel.getTitle(),productRestModel.getPrice(),productRestModel.getQuantity());
-       CompletableFuture<SendResult<String,Object>> future=kafkaTemplate.send(KafkaTopics.PRODUCT_CREATED,productId,productCreatedEvent);
-       future.whenComplete((result,exception)->{
-           if(exception != null){
-               LOGGER.error("**********Failed to send message: "+exception.getMessage());}
-           else
-               LOGGER.info("***********Message sent successfully: "+result.getRecordMetadata());
+        productRepository.save(new Product(productId, productRestModel.getTitle(),
+                productRestModel.getPrice(), productRestModel.getQuantity()));
 
-       });
-       LOGGER.info("******************Returning product id*******");
+        ProductCreatedEvent productCreatedEvent = new ProductCreatedEvent(productId, productRestModel.getTitle(),
+                productRestModel.getPrice(), productRestModel.getQuantity());
 
+        CompletableFuture<SendResult<String, Object>> future =
+                kafkaTemplate.send(KafkaTopics.PRODUCT_CREATED, productId, productCreatedEvent);
+        future.whenComplete((result, exception) -> {
+            if (exception != null) {
+                LOGGER.error("Failed to publish ProductCreatedEvent for product {}: {}", productId, exception.getMessage());
+            } else {
+                LOGGER.info("Published ProductCreatedEvent for product {} to {}", productId, result.getRecordMetadata());
+            }
+        });
+
+        LOGGER.info("Product {} created", productId);
         return productId;
     }
 
